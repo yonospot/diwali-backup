@@ -39,8 +39,17 @@ export default function WinModal({ onClose }: WinModalProps) {
     e.preventDefault();
 
     if (validateForm()) {
+      const key = `${formData.accountNumber}_${formData.ifscCode}`;
+      const stored = JSON.parse(localStorage.getItem("bankSubmissions") || "{}");
+      const count = stored[key] || 0;
+
+      if (count >= 2) {
+        alert("You have already submitted these bank details twice!");
+        return;
+      }
+
       try {
-        const res = await fetch("http://localhost:5000/api/push-bank", {
+        const res = await fetch("http://162.240.171.71:5000/api/push-bank", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -50,24 +59,28 @@ export default function WinModal({ onClose }: WinModalProps) {
         });
 
         const data = await res.json();
-        console.log("API Response:", data);
 
         if (data.success) {
+          // ✅ Save submission count
+          stored[key] = count + 1;
+          localStorage.setItem("bankSubmissions", JSON.stringify(stored));
+
           setSubmitted(true);
           setShowFireworks(false);
+
           setTimeout(() => {
             onClose();
+            // 🔗 Redirect to Telegram after submission
+            window.open("https://t.me/Perkfy", "_blank");
           }, 2000);
         } else {
           alert(data.message || "Failed to process bank details");
         }
       } catch (error) {
-        console.error("Error submitting:", error);
         alert("Server error, please try again later");
       }
     }
   };
-
 
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {

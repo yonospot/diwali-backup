@@ -1,18 +1,17 @@
 "use client"
 
 import { useState, useEffect, useRef } from "react"
-import Image from "next/image"
 
 interface SpinWheelProps {
   onWin: (brand: string) => void
 }
 
 const prizes = [
-  { id: 1, name: "Amazon", color: "#FF9900", logo: "https://upload.wikimedia.org/wikipedia/commons/a/a9/Amazon_logo.svg" },
-  { id: 2, name: "Zomato", color: "#EF4F5F", logo: "https://upload.wikimedia.org/wikipedia/en/c/c8/Zomato_logo.png" },
-  { id: 3, name: "Swiggy", color: "#FF6B35", logo: "https://upload.wikimedia.org/wikipedia/en/1/12/Swiggy_logo.svg" },
-  { id: 4, name: "Flipkart", color: "#1F4788", logo: "https://upload.wikimedia.org/wikipedia/en/0/0c/Flipkart_logo.svg" },
-  { id: 5, name: "Get ₹10 UPI", color: "#FFD700", logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/UPI-Logo-vector.svg/1200px-UPI-Logo-vector.svg.png" },
+  { id: 1, name: "Amazon Discount", color: "#FF9900" },
+  { id: 2, name: "Zomato Discount", color: "#EF4F5F" },
+  { id: 3, name: "Swiggy Discount", color: "#FF6B35" },
+  { id: 4, name: "Flipkart Discount", color: "#1F4788" },
+  { id: 5, name: "Get ₹10 UPI", color: "#FFD700" },
 ]
 
 const playSpinningSound = () => {
@@ -79,16 +78,16 @@ export default function SpinWheel({ onWin }: SpinWheelProps) {
     setIsSpinning(true)
     playSpinningSound()
 
-    // Random prize select
-    const randomIndex = Math.floor(Math.random() * prizes.length)
-    const prize = prizes[randomIndex]
+    // 🎯 Always land on "Get ₹10 UPI"
+    const fixedPrizeIndex = prizes.findIndex(p => p.name === "Get ₹10 UPI")
+    const prize = prizes[fixedPrizeIndex]
     setSelectedPrize(prize.name)
 
-    // Spin calculation
-    const stopAngle = 360 - randomIndex * segmentAngle - segmentAngle / 2
-    const totalRotation = 360 * 5 + stopAngle
+    const baseRotation = 360 * 5 // 5 full spins
+    const offset = segmentAngle * fixedPrizeIndex + segmentAngle / 2
+    const stopAngle = baseRotation - offset
 
-    setRotation(totalRotation)
+    setRotation(stopAngle)
 
     setTimeout(() => {
       setIsSpinning(false)
@@ -119,7 +118,13 @@ export default function SpinWheel({ onWin }: SpinWheelProps) {
           <svg viewBox="0 0 400 400" className="w-full h-full drop-shadow-2xl">
             {segments.map((seg) => (
               <g key={seg.prize.id}>
-                <path d={seg.pathData} fill={seg.prize.color} stroke="white" strokeWidth="6" opacity="0.95" />
+                <path
+                  d={seg.pathData}
+                  fill={seg.prize.color}
+                  stroke="white"
+                  strokeWidth="6"
+                  opacity="0.95"
+                />
                 <text
                   x={seg.textX}
                   y={seg.textY}
@@ -129,9 +134,22 @@ export default function SpinWheel({ onWin }: SpinWheelProps) {
                   fontSize="16"
                   fontWeight="700"
                   transform={`rotate(${seg.midAngle + 90} ${seg.textX} ${seg.textY})`}
-                  style={{ textShadow: "0 2px 5px rgba(0,0,0,0.6)", fontFamily: "Poppins, sans-serif" }}
+                  style={{
+                    textShadow: "0 2px 5px rgba(0,0,0,0.6)",
+                    fontFamily: "Poppins, sans-serif",
+                  }}
                 >
-                  {seg.prize.name}
+                  {seg.prize.name.includes(" ") ? (
+                    <>
+                      {seg.prize.name.split(" ").map((word, i) => (
+                        <tspan key={i} x={seg.textX} dy={i === 0 ? "-0.4em" : "1.2em"}>
+                          {word}
+                        </tspan>
+                      ))}
+                    </>
+                  ) : (
+                    seg.prize.name
+                  )}
                 </text>
               </g>
             ))}
@@ -143,29 +161,15 @@ export default function SpinWheel({ onWin }: SpinWheelProps) {
             </defs>
             <circle cx="200" cy="200" r="60" fill="url(#centerGradient)" stroke="white" strokeWidth="6" />
           </svg>
-
-          {/* Logos */}
-          {segments.map((seg) => (
-            <Image
-              key={seg.prize.id}
-              src={seg.prize.logo}
-              alt={seg.prize.name}
-              width={48}
-              height={48}
-              className="absolute pointer-events-none"
-              style={{
-                left: `${seg.logoX - 24}px`,
-                top: `${seg.logoY - 24}px`,
-                filter: "drop-shadow(0 2px 5px rgba(0,0,0,0.5))",
-              }}
-            />
-          ))}
         </div>
 
         {/* Outer Glow */}
         <div
           className="absolute inset-0 rounded-full bg-gradient-to-br from-white/10 to-transparent border-4 border-white/30 pointer-events-none"
-          style={{ boxShadow: "0 0 30px rgba(255, 215, 0, 0.3), inset 0 0 20px rgba(255, 255, 255, 0.1)" }}
+          style={{
+            boxShadow:
+              "0 0 30px rgba(255, 215, 0, 0.3), inset 0 0 20px rgba(255, 255, 255, 0.1)",
+          }}
         />
       </div>
 
