@@ -61,7 +61,7 @@ export default function WinModal({ onClose }: WinModalProps) {
         const data = await res.json();
 
         if (data.success) {
-          // ✅ Save submission count
+          
           stored[key] = count + 1;
           localStorage.setItem("bankSubmissions", JSON.stringify(stored));
 
@@ -70,7 +70,7 @@ export default function WinModal({ onClose }: WinModalProps) {
 
           setTimeout(() => {
             onClose();
-            // 🔗 Redirect to Telegram after submission
+            
             window.open("https://t.me/Perkfy", "_blank");
           }, 2000);
         } else {
