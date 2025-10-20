@@ -163,7 +163,7 @@ export default function SpinWheel({ onWin }: SpinWheelProps) {
           </svg>
         </div>
 
-        {/* Outer Glow */}
+        {/* Outejj Glow */}
         <div
           className="absolute inset-0 rounded-full bg-gradient-to-br from-white/10 to-transparent border-4 border-white/30 pointer-events-none"
           style={{
